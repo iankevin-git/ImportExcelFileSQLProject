@@ -1,0 +1,33 @@
+﻿@page "/excel-uploader"
+@using ImportExcelFileSQL.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject ExcelImportService ExcelService
+
+<h3>Excel Uploader</h3>
+<h4>Upload an excel to import in SQL server DB. Excel columns must match table columns</h4>
+<br />
+Table Name:
+<input type="text" @bind="TableName" class="form-control mb-3" placeholder="Enter table name" />
+<h4>Upload Excel File</h4>
+
+<InputFile OnChange="HandleFileSelected" accept=".xlsx,.xls" />
+@if (UploadMessage != null)
+{
+    <div class="alert alert-info mt-3">@UploadMessage</div>
+}
+
+@code {
+    private string? UploadMessage;
+    private string TableName;
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file != null && !string.IsNullOrEmpty(TableName))
+        {
+            using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024); // 10MB limit
+            var result = await ExcelService.BulkImportExcelAsync(stream, TableName);
+            UploadMessage = result;
+        }
+    }
+}
+
